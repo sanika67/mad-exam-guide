@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAD Practical Guide – Course 316006</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --card: #1a1e2e;
+    --border: #252b3d;
+    --accent: #4f8ef7;
+    --accent2: #f7934f;
+    --accent3: #4ff7a0;
+    --accent4: #f74f7a;
+    --text: #e8eaf2;
+    --muted: #7a8099;
+    --code-bg: #0a0c12;
+    --java: #f89820;
+    --xml: #4ec9b0;
+    --viva: #c586c0;
+    --manifest: #9cdcfe;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0f1729 0%, #1a2040 50%, #0d1520 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(79,142,247,.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(79,247,160,.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(79,142,247,.15);
+    border: 1px solid rgba(79,142,247,.4);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-size: clamp(22px, 5vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .nav-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 40px;
+    overflow: hidden;
+    animation: fadeUp .4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    background: linear-gradient(90deg, rgba(79,142,247,.08), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .q-num {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    flex: 1;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 11px 20px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    text-transform: uppercase;
+  }
+  .tab-btn.xml-tab.active   { color: var(--xml);      border-color: var(--xml); }
+  .tab-btn.java-tab.active  { color: var(--java);     border-color: var(--java); }
+  .tab-btn.viva-tab.active  { color: var(--viva);     border-color: var(--viva); }
+  .tab-btn.output-tab.active{ color: var(--accent3);  border-color: var(--accent3); }
+  .tab-btn.manifest-tab.active{ color: var(--manifest); border-color: var(--manifest); }
+  .tab-btn:hover { color: var(--text); }
+
+  /* ── CODE PANEL ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--code-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .lang-xml      { background: rgba(78,201,176,.15); color: var(--xml); border: 1px solid rgba(78,201,176,.3); }
+  .lang-java     { background: rgba(248,152,32,.15);  color: var(--java); border: 1px solid rgba(248,152,32,.3); }
+  .lang-manifest { background: rgba(156,220,254,.15); color: var(--manifest); border: 1px solid rgba(156,220,254,.3); }
+  .copy-btn {
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all .2s;
+  }
+  .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .copy-btn.copied { background: var(--accent3); color: #000; border-color: var(--accent3); }
+
+  pre {
+    background: var(--code-bg);
+    padding: 20px 22px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #abb2bf;
+    white-space: pre;
+  }
+
+  /* ── OUTPUT PANEL ── */
+  .output-panel {
+    padding: 24px;
+    background: var(--surface);
+  }
+  .output-screen {
+    background: #1a1a2e;
+    border: 2px solid #30304a;
+    border-radius: 20px;
+    overflow: hidden;
+    max-width: 320px;
+    margin: 0 auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .phone-bar {
+    background: #111;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #888;
+  }
+  .phone-content {
+    background: #f5f5f5;
+    min-height: 320px;
+    padding: 16px;
+    color: #222;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .action-bar {
+    background: #e0e0e0;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333;
+    letter-spacing: 1px;
+  }
+  .list-item-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+    color: #333;
+    font-size: 14px;
+  }
+  .form-row { margin-bottom: 10px; }
+  .form-label { font-size: 11px; color: #666; margin-bottom: 3px; }
+  .form-input {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 7px 10px;
+    width: 100%;
+    font-size: 13px;
+    color: #333;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .form-btn {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 10px;
+    width: 100%;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 8px;
+  }
+  .toast-bubble {
+    background: rgba(50,50,50,.9);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    display: inline-block;
+    margin-top: 10px;
+  }
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0;
+    font-size: 13px; color: #333;
+  }
+  .cb-box {
+    width: 18px; height: 18px;
+    border: 2px solid #1a73e8;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    background: #1a73e8;
+    color: #fff; font-size: 12px;
+  }
+  .cb-box.empty { background: #fff; color: transparent; }
+  .order-btn {
+    background: #1a73e8;
+    color: #fff;
+    padding: 10px;
+    width: 100%;
+    text-align: center;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .table-head {
+    display: flex;
+    background: #ccc;
+    font-weight: bold;
+    font-size: 12px;
+    color: #333;
+    padding: 6px 0;
+  }
+  .table-head span, .table-data span { flex: 1; padding: 0 6px; }
+  .table-data {
+    display: flex;
+    font-size: 11px;
+    color: #333;
+    padding: 5px 0;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .spinner-time {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 20px 0;
+    align-items: center;
+  }
+  .spinner-col {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .spinner-val {
+    font-size: 28px; font-weight: bold; color: #333;
+    background: #fff; border-radius: 4px; padding: 6px 14px;
+    border: 1px solid #ccc;
+  }
+  .spinner-arrow { color: #999; font-size: 16px; }
+  .time-display {
+    text-align: center;
+    background: #ccc;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 12px;
+  }
+
+  /* ── VIVA PANEL ── */
+  .viva-panel { padding: 24px; }
+  .viva-section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--viva);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(197,134,192,.2);
+  }
+  .viva-section-title:first-child { margin-top: 0; }
+  .viva-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--viva);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .viva-q {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .viva-a {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .viva-a code {
+    background: var(--code-bg);
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .viva-a pre.inline-code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    margin-top: 6px;
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    border-top: 1px solid var(--border);
+  }
+  footer span { color: var(--accent3); }
+
+  /* ── PROGRESS BAR MOCK ── */
+  .progress-bar-outer {
+    background: #e0e0e0;
+    border-radius: 6px;
+    height: 18px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: #1a73e8;
+    border-radius: 6px;
+    width: 65%;
+  }
+
+  /* ── AUTOCOMPLETE MOCK ── */
+  .actv-input {
+    background: #fff; border: 1px solid #ccc; border-radius: 4px;
+    padding: 8px 10px; color: #333; font-size: 13px; width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .actv-dropdown {
+    background: #fff; border: 1px solid #ccc; border-radius: 0 0 6px 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  }
+  .actv-item {
+    padding: 9px 12px; font-size: 13px; color: #333;
+    border-bottom: 1px solid #eee; cursor: pointer;
+  }
+  .actv-item.highlighted { background: #e8f0fe; color: #1a73e8; }
+
+  .info-tag {
+    display: inline-block;
+    background: rgba(79,247,160,.1);
+    border: 1px solid rgba(79,247,160,.3);
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">MSBTE · Course 316006 · Sem 6 · K Scheme</div>
+  <h1>📱 Mobile Application Development</h1>
+  <p>External Practical Exam Complete Guide — 13 Questions · Java + XML + Viva</p>
+</header>
+
+<nav class="sticky-nav">
+  <a class="nav-pill" href="#q1">Q1 Layouts</a>
+  <a class="nav-pill" href="#q2">Q2 Table</a>
+  <a class="nav-pill" href="#q3">Q3 TextView/EditText</a>
+  <a class="nav-pill" href="#q4">Q4 AutoComplete</a>
+  <a class="nav-pill" href="#q5">Q5 Bluetooth</a>
+  <a class="nav-pill" href="#q6">Q6 Login Form</a>
+  <a class="nav-pill" href="#q7">Q7 Checkbox×5</a>
+  <a class="nav-pill" href="#q8">Q8 ListView</a>
+  <a class="nav-pill" href="#q9">Q9 Order App</a>
+  <a class="nav-pill" href="#q10">Q10 TimePicker</a>
+  <a class="nav-pill" href="#q11">Q11 Factorial</a>
+  <a class="nav-pill" href="#q12">Q12 WiFi Service</a>
+  <a class="nav-pill" href="#q13">Q13 SQLite DB</a>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════════ Q1 ═══ -->
+<div class="q-card" id="q1">
+  <div class="q-header">
+    <div class="q-num">1</div>
+    <div class="q-title">Write a program to place Name, Age and Mobile Number vertically using LinearLayout and centrally using AbsoluteLayout.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q1','xml')">📄 XML (Linear)</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q1','java')">☕ Java (Linear)</button>
+    <button class="tab-btn xml-tab" onclick="switchTab(this,'q1','xml2')">📄 XML (Absolute)</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q1','java2')">☕ Java (Absolute)</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q1','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q1','viva')">🎓 Viva</button>
+  </div>
+
+  <div class="tab-panel active" id="q1-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_linear.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Name: John Doe"
+        android:textSize="18sp" /&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Age: 25"
+        android:textSize="18sp" /&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mobile: +91 9876543210"
+        android:textSize="18sp" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+
+  <div class="tab-panel" id="q1-java">
+    <div class="code-header"><span class="code-lang lang-java">LinearActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.myapp;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class LinearActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_linear);
+    }
+}</pre>
+  </div>
+
+  <div class="tab-panel" id="q1-xml2">
+    <div class="code-header"><span class="code-lang lang-xml">activity_absolute.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;AbsoluteLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_x="150dp"
+        android:layout_y="300dp"
+        android:text="Name: John Doe"
+        android:textSize="18sp"/&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_x="150dp"
+        android:layout_y="340dp"
+        android:text="Age: 25"
+        android:textSize="18sp"/&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_x="150dp"
+        android:layout_y="380dp"
+        android:text="Mobile: +91 9876543210"
+        android:textSize="18sp"/&gt;
+
+&lt;/AbsoluteLayout&gt;</pre>
+  </div>
+
+  <div class="tab-panel" id="q1-java2">
+    <div class="code-header"><span class="code-lang lang-java">AbsoluteActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.myapp;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class AbsoluteActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_absolute);
+    }
+}</pre>
+  </div>
+
+  <div class="tab-panel" id="q1-output">
+    <div class="output-panel">
+      <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;">
+        <div>
+          <p style="text-align:center; color:var(--xml); font-size:12px; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">LinearLayout (Vertical)</p>
+          <div class="output-screen">
+            <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="action-bar">Linear Layout Demo</div>
+            <div class="phone-content">
+              <div style="padding:10px 0; border-bottom:1px solid #ddd; font-size:15px;">Name: John Doe</div>
+              <div style="padding:10px 0; border-bottom:1px solid #ddd; font-size:15px;">Age: 25</div>
+              <div style="padding:10px 0; font-size:15px;">Mobile: +91 9876543210</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p style="text-align:center; color:var(--xml); font-size:12px; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">AbsoluteLayout (Center)</p>
+          <div class="output-screen">
+            <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="action-bar">Absolute Layout Demo</div>
+            <div class="phone-content" style="position:relative; min-height:280px;">
+              <div style="position:absolute; top:90px; left:60px; font-size:14px;">Name: John Doe</div>
+              <div style="position:absolute; top:120px; left:60px; font-size:14px;">Age: 25</div>
+              <div style="position:absolute; top:150px; left:60px; font-size:14px;">Mobile: +91 9876543210</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="q1-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is a Layout in Android?</div><div class="viva-a">A layout defines the structure and arrangement of UI elements (TextView, EditText, Button) on the screen using XML or Java code.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is LinearLayout?</div><div class="viva-a">LinearLayout arranges child views in a single direction — either vertically or horizontally using the <code>orientation</code> attribute.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. What is AbsoluteLayout?</div><div class="viva-a">AbsoluteLayout places elements at fixed X and Y coordinates using <code>layout_x</code> and <code>layout_y</code>. It is deprecated and not responsive.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Why is AbsoluteLayout not recommended?</div><div class="viva-a">It does not adapt to different screen sizes or densities, causing broken UIs on different devices.</div></div>
+      <div class="viva-item"><div class="viva-q">Q5. What is the difference between match_parent and wrap_content?</div><div class="viva-a"><code>match_parent</code> → view fills all available space. <code>wrap_content</code> → view takes only as much space as its content needs.</div></div>
+      <div class="viva-section-title">Practical Questions</div>
+      <div class="viva-item"><div class="viva-q">Q6. Which orientation is used in your LinearLayout program?</div><div class="viva-a">Vertical orientation: <code>android:orientation="vertical"</code>, which places Name, Age, and Mobile Number one below another.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. Difference between gravity and layout_gravity?</div><div class="viva-a"><code>gravity</code> aligns content inside the view itself. <code>layout_gravity</code> aligns the view inside its parent container.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What is padding and margin?</div><div class="viva-a">Padding = space inside a view (between content and border). Margin = space outside a view (between view and neighboring views).</div></div>
+      <div class="viva-section-title">Advanced Questions</div>
+      <div class="viva-item"><div class="viva-q">Q9. Which layout is better than AbsoluteLayout?</div><div class="viva-a">ConstraintLayout is best because it is flexible, responsive, and allows positioning views relative to each other or the parent using constraints.</div></div>
+      <div class="viva-item"><div class="viva-q">Q10. Can we create UI without XML?</div><div class="viva-a">Yes, UI can be built entirely in Java code, but XML is preferred for separation of UI design from business logic.</div></div>
+      <div class="viva-item"><div class="viva-q">Q11. What is ViewGroup?</div><div class="viva-a">A ViewGroup is a special view that contains other views (children). All layouts like LinearLayout, RelativeLayout are subclasses of ViewGroup.</div></div>
+      <div class="viva-item"><div class="viva-q">Q12. How many types of layouts are there in Android?</div><div class="viva-a">LinearLayout, RelativeLayout, ConstraintLayout, FrameLayout, TableLayout, AbsoluteLayout (deprecated), GridLayout.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q2 ═══ -->
+<div class="q-card" id="q2">
+  <div class="q-header">
+    <div class="q-num">2</div>
+    <div class="q-title">Write a program to display 10 students' basic information in a table form using TableLayout.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q2','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q2','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q2','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q2','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q2-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_table.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="10dp"&gt;
+
+    &lt;TableLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stretchColumns="1"&gt;
+
+        &lt;!-- Header Row --&gt;
+        &lt;TableRow android:background="#CCCCCC" android:padding="5dp"&gt;
+            &lt;TextView android:text="Roll No" android:textStyle="bold" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Name"    android:textStyle="bold" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Grade"   android:textStyle="bold" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="101" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Alice Smith" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="102" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Bob Johnson" android:padding="5dp"/&gt;
+            &lt;TextView android:text="B+" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="103" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Charlie Brown" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A-" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="104" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Diana Prince" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A+" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="105" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Ethan Hunt" android:padding="5dp"/&gt;
+            &lt;TextView android:text="B" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="106" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Fiona Gallagher" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="107" android:padding="5dp"/&gt;
+            &lt;TextView android:text="George Miller" android:padding="5dp"/&gt;
+            &lt;TextView android:text="C" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="108" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Hannah Abbott" android:padding="5dp"/&gt;
+            &lt;TextView android:text="B" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="109" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Ian Wright" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+        &lt;TableRow android:padding="5dp"&gt;
+            &lt;TextView android:text="110" android:padding="5dp"/&gt;
+            &lt;TextView android:text="Jenny Slate" android:padding="5dp"/&gt;
+            &lt;TextView android:text="A+" android:padding="5dp"/&gt;
+        &lt;/TableRow&gt;
+
+    &lt;/TableLayout&gt;
+&lt;/ScrollView&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q2-java">
+    <div class="code-header"><span class="code-lang lang-java">TableActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.myapp;
+
+import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class TableActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_table);
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q2-output">
+    <div class="output-panel">
+      <div class="output-screen" style="max-width:340px;">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Student Table</div>
+        <div class="phone-content" style="padding:6px;">
+          <div class="table-head"><span>Roll</span><span>Name</span><span>Grade</span></div>
+          <div class="table-data"><span>101</span><span>Alice Smith</span><span>A</span></div>
+          <div class="table-data"><span>102</span><span>Bob Johnson</span><span>B+</span></div>
+          <div class="table-data"><span>103</span><span>Charlie Brown</span><span>A-</span></div>
+          <div class="table-data"><span>104</span><span>Diana Prince</span><span>A+</span></div>
+          <div class="table-data"><span>105</span><span>Ethan Hunt</span><span>B</span></div>
+          <div class="table-data"><span>106</span><span>Fiona G.</span><span>A</span></div>
+          <div class="table-data"><span>107</span><span>George M.</span><span>C</span></div>
+          <div class="table-data"><span>108</span><span>Hannah A.</span><span>B</span></div>
+          <div class="table-data"><span>109</span><span>Ian Wright</span><span>A</span></div>
+          <div class="table-data"><span>110</span><span>Jenny Slate</span><span>A+</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q2-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is TableLayout?</div><div class="viva-a">TableLayout arranges UI elements in rows and columns, similar to an HTML table. It contains TableRow children.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. Which tag creates a row in TableLayout?</div><div class="viva-a"><code>&lt;TableRow&gt;</code> creates each row. Views placed inside it become individual cells/columns.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. What is stretchColumns?</div><div class="viva-a"><code>android:stretchColumns="1"</code> stretches column index 1 to fill remaining available space. Use <code>"*"</code> to stretch all columns.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. What is shrinkColumns?</div><div class="viva-a">It shrinks the specified column if total row width exceeds screen width, preventing overflow.</div></div>
+      <div class="viva-item"><div class="viva-q">Q5. How do you make the table scrollable?</div><div class="viva-a">Wrap the TableLayout inside a <code>&lt;ScrollView&gt;</code> tag.</div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q6. Difference between LinearLayout and TableLayout?</div><div class="viva-a">LinearLayout arranges items in a single row or column. TableLayout uses a grid of rows and columns for structured tabular data.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is a better alternative for displaying large lists?</div><div class="viva-a">RecyclerView or ListView is better for large datasets as they recycle views and improve performance.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What is collapseColumns?</div><div class="viva-a">It completely hides a specified column in the table layout.</div></div>
+      <div class="viva-item"><div class="viva-q">Q9. What is ScrollView?</div><div class="viva-a">ScrollView is a container that allows its child content to be scrolled vertically when it exceeds the screen height.</div></div>
+      <div class="viva-item"><div class="viva-q">Q10. Can we use EditText inside TableRow?</div><div class="viva-a">Yes, any View (EditText, Button, ImageView) can be placed inside a TableRow to create interactive table cells.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q3 ═══ -->
+<div class="q-card" id="q3">
+  <div class="q-header">
+    <div class="q-num">3</div>
+    <div class="q-title">Write a program to accept username and password from the user using TextView and EditText.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q3','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q3','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q3','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q3','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q3-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_login.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center_vertical"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Username:"
+        android:textSize="16sp"
+        android:layout_marginBottom="5dp" /&gt;
+
+    &lt;EditText
+        android:id="@+id/etUsername"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter your username"
+        android:inputType="textPersonName"
+        android:layout_marginBottom="20dp" /&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Password:"
+        android:textSize="16sp"
+        android:layout_marginBottom="5dp" /&gt;
+
+    &lt;EditText
+        android:id="@+id/etPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter your password"
+        android:inputType="textPassword"
+        android:layout_marginBottom="30dp" /&gt;
+
+    &lt;Button
+        android:id="@+id/btnLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q3-java">
+    <div class="code-header"><span class="code-lang lang-java">LoginActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.myapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class LoginActivity extends AppCompatActivity {
+
+    EditText etUsername, etPassword;
+    Button btnLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login);
+
+        etUsername = findViewById(R.id.etUsername);
+        etPassword = findViewById(R.id.etPassword);
+        btnLogin   = findViewById(R.id.btnLogin);
+
+        btnLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String user = etUsername.getText().toString();
+                String pass = etPassword.getText().toString();
+
+                if (!user.isEmpty() && !pass.isEmpty()) {
+                    Toast.makeText(LoginActivity.this,
+                        "Welcome, " + user, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(LoginActivity.this,
+                        "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q3-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Login Screen</div>
+        <div class="phone-content">
+          <div class="form-row"><div class="form-label">Username:</div><div class="form-input">Enter your username</div></div>
+          <div class="form-row"><div class="form-label">Password:</div><div class="form-input" style="letter-spacing:4px;">●●●●●●</div></div>
+          <div class="form-btn">LOGIN</div>
+          <div style="text-align:center; margin-top:16px;"><span class="toast-bubble">Welcome, admin 👋</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q3-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is TextView?</div><div class="viva-a">TextView displays text on the screen. It is non-editable and used for labels like "Username:" and "Password:".</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is EditText?</div><div class="viva-a">EditText is an input field that allows users to type data. It extends TextView and adds editing capabilities.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How do you hide password while typing?</div><div class="viva-a">Use <code>android:inputType="textPassword"</code>. This replaces typed characters with dots (●).</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. What is hint in EditText?</div><div class="viva-a">Hint is placeholder text shown inside EditText when it is empty. It disappears when the user starts typing.</div></div>
+      <div class="viva-section-title">Practical & Code Questions</div>
+      <div class="viva-item"><div class="viva-q">Q5. How do you get data from EditText in Java?</div><div class="viva-a"><pre class="inline-code">String uname = editText.getText().toString();</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is inputType?</div><div class="viva-a">inputType defines keyboard type and data format: <code>textPersonName</code>, <code>textPassword</code>, <code>number</code>, <code>textEmailAddress</code>, etc.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is Toast?</div><div class="viva-a">Toast is a small popup message that appears briefly on screen to provide feedback without interrupting the user.<pre class="inline-code">Toast.makeText(this, "Message", Toast.LENGTH_SHORT).show();</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q8. How do you validate empty input?</div><div class="viva-a"><pre class="inline-code">if (username.isEmpty() || password.isEmpty()) {
+    // show error
+}</pre></div></div>
+      <div class="viva-section-title">Advanced Questions</div>
+      <div class="viva-item"><div class="viva-q">Q9. Difference between TextView and EditText?</div><div class="viva-a">TextView only displays text (read-only). EditText allows user to type and edit text (read-write). EditText is a subclass of TextView.</div></div>
+      <div class="viva-item"><div class="viva-q">Q10. What is the Activity Lifecycle?</div><div class="viva-a">The sequence of states an Activity goes through: <code>onCreate()</code> → <code>onStart()</code> → <code>onResume()</code> → <code>onPause()</code> → <code>onStop()</code> → <code>onDestroy()</code>.</div></div>
+      <div class="viva-item"><div class="viva-q">Q11. What is AppCompatActivity?</div><div class="viva-a">AppCompatActivity is a base class that provides backward-compatible features and Material Design support for older Android versions.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q4 ═══ -->
+<div class="q-card" id="q4">
+  <div class="q-header">
+    <div class="q-num">4</div>
+    <div class="q-title">Write a program to display all the subjects of sixth semester using AutoCompleteTextView.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q4','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q4','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q4','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q4','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q4-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Search 6th Sem Subjects:"
+        android:textSize="18sp"
+        android:layout_marginBottom="10dp" /&gt;
+
+    &lt;AutoCompleteTextView
+        android:id="@+id/autoCompleteSubjects"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Type a subject name..."
+        android:completionThreshold="1" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q4-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.myapp;
+
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    String[] subjects = {
+        "Mobile Application Development",
+        "Software Engineering",
+        "Computer Networks",
+        "Embedded Systems",
+        "Information Security",
+        "Cloud Computing"
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        AutoCompleteTextView actv = findViewById(R.id.autoCompleteSubjects);
+
+        ArrayAdapter&lt;String&gt; adapter = new ArrayAdapter&lt;&gt;(
+            this,
+            android.R.layout.simple_list_item_1,
+            subjects
+        );
+
+        actv.setAdapter(adapter);
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q4-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">AutoComplete Demo</div>
+        <div class="phone-content">
+          <div style="font-size:13px; color:#444; margin-bottom:8px;">Search 6th Sem Subjects:</div>
+          <div class="actv-input">M</div>
+          <div class="actv-dropdown">
+            <div class="actv-item highlighted">Mobile Application Development</div>
+            <div class="actv-item">Software Engineering</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q4-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is AutoCompleteTextView?</div><div class="viva-a">AutoCompleteTextView is a UI widget that shows auto-complete suggestions in a dropdown as the user types. It extends EditText.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is ArrayAdapter?</div><div class="viva-a">ArrayAdapter binds an array or List of data to a View (like AutoCompleteTextView, Spinner, ListView) for display.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. What is completionThreshold?</div><div class="viva-a">The minimum number of characters a user must type before suggestions appear. Setting it to 1 shows suggestions after the first character.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Difference between Spinner and AutoCompleteTextView?</div><div class="viva-a">Spinner shows a fixed dropdown without typing. AutoCompleteTextView filters suggestions based on what the user types.</div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q5. What is MultiAutoCompleteTextView?</div><div class="viva-a">It allows selecting multiple items separated by a tokenizer (like comma). For example: selecting multiple email addresses.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. Which layout is used for dropdown items?</div><div class="viva-a"><code>android.R.layout.simple_list_item_1</code> — a built-in Android layout for simple text list items.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is an Adapter in Android?</div><div class="viva-a">An Adapter acts as a bridge between data (array, database, etc.) and the UI component that displays it. Types: ArrayAdapter, BaseAdapter, RecyclerView.Adapter.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What happens if threshold is set to 0?</div><div class="viva-a">Suggestions appear immediately without the user typing anything — the full list is shown on focus.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q5 ═══ -->
+<div class="q-card" id="q5">
+  <div class="q-header">
+    <div class="q-num">5</div>
+    <div class="q-title">Write a program to create a toggle button to display ON/OFF Bluetooth on the display screen.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q5','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q5','java')">☕ Java</button>
+    <button class="tab-btn manifest-tab" onclick="switchTab(this,'q5','manifest')">📋 Manifest</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q5','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q5','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q5-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"&gt;
+
+    &lt;Button
+        android:id="@+id/btnBluetooth"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Turn Bluetooth ON"
+        android:textSize="18sp"
+        android:padding="20dp"/&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q5-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.exp20;
+
+import android.Manifest;
+import android.bluetooth.BluetoothAdapter;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    BluetoothAdapter bluetoothAdapter;
+    Button btnBluetooth;
+    private static final int REQUEST_ENABLE_BT    = 1;
+    private static final int REQUEST_PERMISSION_BT = 2;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnBluetooth    = findViewById(R.id.btnBluetooth);
+        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+
+        if (bluetoothAdapter == null) {
+            Toast.makeText(this, "Bluetooth not supported",
+                Toast.LENGTH_LONG).show();
+            btnBluetooth.setEnabled(false);
+            return;
+        }
+
+        updateButtonText();
+
+        btnBluetooth.setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (ContextCompat.checkSelfPermission(this,
+                    Manifest.permission.BLUETOOTH_CONNECT)
+                    != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.BLUETOOTH_CONNECT},
+                        REQUEST_PERMISSION_BT);
+                    return;
+                }
+            }
+            if (bluetoothAdapter.isEnabled()) {
+                bluetoothAdapter.disable();
+                Toast.makeText(this, "Bluetooth Turned OFF",
+                    Toast.LENGTH_SHORT).show();
+            } else {
+                Intent enableBtIntent =
+                    new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+                startActivityForResult(enableBtIntent, REQUEST_ENABLE_BT);
+            }
+            updateButtonText();
+        });
+    }
+
+    private void updateButtonText() {
+        if (bluetoothAdapter.isEnabled())
+            btnBluetooth.setText("Turn Bluetooth OFF");
+        else
+            btnBluetooth.setText("Turn Bluetooth ON");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode,
+                                    int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        updateButtonText();
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q5-manifest">
+    <div class="code-header"><span class="code-lang lang-manifest">AndroidManifest.xml (permissions)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;uses-permission android:name="android.permission.BLUETOOTH"/&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_SCAN"/&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q5-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Bluetooth Toggle</div>
+        <div class="phone-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:240px; gap:16px;">
+          <div style="background:#1a73e8; color:#fff; padding:14px 30px; border-radius:6px; font-weight:bold; font-size:15px;">Turn Bluetooth ON</div>
+          <span class="toast-bubble">Bluetooth Turned ON ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q5-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is ToggleButton?</div><div class="viva-a">ToggleButton is a two-state button (ON/OFF). It is a subclass of CompoundButton and displays a checked/unchecked state.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is BluetoothAdapter?</div><div class="viva-a">BluetoothAdapter is the entry point for all Bluetooth interactions. It represents the device's own Bluetooth hardware adapter.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. Which permissions are required for Bluetooth?</div><div class="viva-a"><code>BLUETOOTH</code>, <code>BLUETOOTH_ADMIN</code> (older versions). For Android 12+: <code>BLUETOOTH_CONNECT</code>, <code>BLUETOOTH_SCAN</code>.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. How do you check if Bluetooth is supported?</div><div class="viva-a"><pre class="inline-code">BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
+if (bt == null) { /* Not supported */ }</pre></div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q5. Difference between ToggleButton and Switch?</div><div class="viva-a">ToggleButton has an old button-style UI. Switch has a modern slider-style UI. Both have the same function (two-state toggle).</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is runtime permission?</div><div class="viva-a">From Android 6.0+, sensitive permissions (like Bluetooth, Camera) must be requested at runtime using <code>ActivityCompat.requestPermissions()</code>, not just declared in manifest.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is an Intent in this context?</div><div class="viva-a"><code>BluetoothAdapter.ACTION_REQUEST_ENABLE</code> is an Intent that shows a system dialog asking the user to enable Bluetooth.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What is setOnCheckedChangeListener()?</div><div class="viva-a">A listener for ToggleButton/Switch that fires when the state changes between checked and unchecked. Takes <code>(CompoundButton, boolean)</code> parameters.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q6 ═══ -->
+<div class="q-card" id="q6">
+  <div class="q-header">
+    <div class="q-num">6</div>
+    <div class="q-title">Write a program to create a login form for a student registration system.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q6','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q6','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q6','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q6','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q6-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_registration_login.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="25dp"
+    android:gravity="center_vertical"
+    android:background="#FFFFFF"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Student Registration Login"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_gravity="center"
+        android:layout_marginBottom="30dp" /&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Student ID / Username:"
+        android:textSize="16sp" /&gt;
+
+    &lt;EditText
+        android:id="@+id/etStudentUser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="e.g. 23203A0063"
+        android:inputType="textPersonName"
+        android:layout_marginBottom="15dp" /&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Password:"
+        android:textSize="16sp" /&gt;
+
+    &lt;EditText
+        android:id="@+id/etStudentPass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter password"
+        android:inputType="textPassword"
+        android:layout_marginBottom="25dp" /&gt;
+
+    &lt;Button
+        android:id="@+id/btnRegisterLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login to System"
+        android:padding="12dp" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q6-java">
+    <div class="code-header"><span class="code-lang lang-java">RegistrationActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.studentreg;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class RegistrationActivity extends AppCompatActivity {
+
+    EditText etUser, etPass;
+    Button btnLogin;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_registration_login);
+
+        etUser   = findViewById(R.id.etStudentUser);
+        etPass   = findViewById(R.id.etStudentPass);
+        btnLogin = findViewById(R.id.btnRegisterLogin);
+
+        btnLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String username = etUser.getText().toString();
+                String password = etPass.getText().toString();
+
+                if (username.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(RegistrationActivity.this,
+                        "Please enter both ID and Password",
+                        Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(RegistrationActivity.this,
+                        "Logging in: " + username,
+                        Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q6-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Student Registration</div>
+        <div class="phone-content">
+          <div style="text-align:center; font-weight:bold; font-size:16px; margin-bottom:16px; color:#333;">Student Registration Login</div>
+          <div class="form-row"><div class="form-label">Student ID / Username:</div><div class="form-input">23203A0063</div></div>
+          <div class="form-row"><div class="form-label">Password:</div><div class="form-input" style="letter-spacing:4px;">●●●●●●</div></div>
+          <div class="form-btn">LOGIN TO SYSTEM</div>
+          <div style="text-align:center; margin-top:14px;"><span class="toast-bubble">Logging in: 23203A0063</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q6-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is authentication?</div><div class="viva-a">Authentication is the process of verifying a user's identity by checking their credentials (username and password) against stored data.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. Difference between login and registration?</div><div class="viva-a">Registration creates a new user account (stores data). Login verifies an existing user (checks credentials).</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How do you compare username and password?</div><div class="viva-a"><pre class="inline-code">if (username.equals("admin") && password.equals("1234")) {
+    // success
+}</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q4. What is Intent? How to move to next screen after login?</div><div class="viva-a"><pre class="inline-code">Intent i = new Intent(this, HomeActivity.class);
+startActivity(i);</pre></div></div>
+      <div class="viva-section-title">Advanced Questions</div>
+      <div class="viva-item"><div class="viva-q">Q5. Can login form connect to a database?</div><div class="viva-a">Yes. SQLite can be used for local authentication. Firebase Authentication can be used for online/cloud-based login.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. How to improve login security?</div><div class="viva-a">Use password hashing (e.g., SHA-256), avoid hardcoding credentials, use HTTPS for API calls, implement Firebase Authentication or OAuth.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is the role of the Manifest file?</div><div class="viva-a">AndroidManifest.xml declares all activities, permissions, services, and the app entry point. Every Activity must be registered here.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q7 ═══ -->
+<div class="q-card" id="q7">
+  <div class="q-header">
+    <div class="q-num">7</div>
+    <div class="q-title">Write a program to show five checkboxes and toast the selected checkboxes.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q7','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q7','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q7','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q7','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q7-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"&gt;
+
+    &lt;TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Subjects:"
+        android:textSize="20sp"
+        android:layout_marginBottom="15dp" /&gt;
+
+    &lt;CheckBox android:id="@+id/cb1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Java" /&gt;
+
+    &lt;CheckBox android:id="@+id/cb2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Python" /&gt;
+
+    &lt;CheckBox android:id="@+id/cb3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="C++" /&gt;
+
+    &lt;CheckBox android:id="@+id/cb4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Android" /&gt;
+
+    &lt;CheckBox android:id="@+id/cb5"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Swift" /&gt;
+
+    &lt;Button
+        android:id="@+id/btnSubmit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Show Selected"
+        android:layout_marginTop="20dp" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q7-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.checkboxdemo;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    CheckBox cb1, cb2, cb3, cb4, cb5;
+    Button btnSubmit;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        cb1 = findViewById(R.id.cb1);
+        cb2 = findViewById(R.id.cb2);
+        cb3 = findViewById(R.id.cb3);
+        cb4 = findViewById(R.id.cb4);
+        cb5 = findViewById(R.id.cb5);
+        btnSubmit = findViewById(R.id.btnSubmit);
+
+        btnSubmit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                StringBuilder result = new StringBuilder("Selected: ");
+
+                if (cb1.isChecked()) result.append("\nJava");
+                if (cb2.isChecked()) result.append("\nPython");
+                if (cb3.isChecked()) result.append("\nC++");
+                if (cb4.isChecked()) result.append("\nAndroid");
+                if (cb5.isChecked()) result.append("\nSwift");
+
+                Toast.makeText(getApplicationContext(),
+                    result.toString(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q7-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Checkbox Demo</div>
+        <div class="phone-content">
+          <div style="font-size:16px; font-weight:bold; margin-bottom:10px; color:#333;">Select Subjects:</div>
+          <div class="checkbox-row"><div class="cb-box">✓</div> Java</div>
+          <div class="checkbox-row"><div class="cb-box empty">✓</div> Python</div>
+          <div class="checkbox-row"><div class="cb-box">✓</div> C++</div>
+          <div class="checkbox-row"><div class="cb-box empty">✓</div> Android</div>
+          <div class="checkbox-row"><div class="cb-box empty">✓</div> Swift</div>
+          <div class="order-btn">SHOW SELECTED</div>
+          <div style="text-align:center; margin-top:10px;"><span class="toast-bubble">Selected: Java, C++</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q7-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is CheckBox?</div><div class="viva-a">CheckBox is a two-state button that can be checked (true) or unchecked (false). Multiple checkboxes can be selected simultaneously.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. Difference between CheckBox and RadioButton?</div><div class="viva-a">CheckBox allows multiple selections independently. RadioButton allows only one selection from a group (inside RadioGroup).</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How to check if a CheckBox is selected?</div><div class="viva-a"><pre class="inline-code">if (cb1.isChecked()) { /* selected */ }</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q4. What is CompoundButton?</div><div class="viva-a">CompoundButton is the parent class of CheckBox, RadioButton, Switch, and ToggleButton. It provides checked/unchecked state management.</div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q5. How do you handle CheckBox without a button?</div><div class="viva-a">Use <code>setOnCheckedChangeListener()</code> directly on CheckBox to respond immediately when state changes.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. How do you uncheck all checkboxes?</div><div class="viva-a"><pre class="inline-code">cb1.setChecked(false);
+cb2.setChecked(false); // etc.</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is StringBuilder?</div><div class="viva-a">StringBuilder is a mutable sequence of characters. It is more efficient than String concatenation using + in loops.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q8 ═══ -->
+<div class="q-card" id="q8">
+  <div class="q-header">
+    <div class="q-num">8</div>
+    <div class="q-title">Write a program to display the following output using ListView (programming languages list with Toast on click).</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q8','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q8','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q8','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q8','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q8-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"&gt;
+
+    &lt;ListView
+        android:id="@+id/techListView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q8-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.listviewdemo;
+
+import android.os.Bundle;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+import android.view.View;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    String[] languages = {
+        "Android", "Java", "PHP", "Hadoop",
+        "SAP", "Python", "Ajax", "C++",
+        "Ruby", "Rails", ".Net"
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        ListView listView = findViewById(R.id.techListView);
+
+        ArrayAdapter&lt;String&gt; adapter = new ArrayAdapter&lt;&gt;(
+            this,
+            android.R.layout.simple_list_item_1,
+            languages
+        );
+
+        listView.setAdapter(adapter);
+
+        // Show Toast when item is clicked
+        listView.setOnItemClickListener(
+            new AdapterView.OnItemClickListener() {
+                @Override
+                public void onItemClick(AdapterView&lt;?&gt; parent,
+                                        View view,
+                                        int position,
+                                        long id) {
+                    Toast.makeText(getApplicationContext(),
+                        languages[position],
+                        Toast.LENGTH_SHORT).show();
+                }
+            }
+        );
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q8-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">ListView</div>
+        <div class="phone-content" style="padding:0;">
+          <div class="list-item-row" style="padding:12px 16px;">Android</div>
+          <div class="list-item-row" style="padding:12px 16px;">Java</div>
+          <div class="list-item-row" style="padding:12px 16px;">Php</div>
+          <div class="list-item-row" style="padding:12px 16px;">Hadoop</div>
+          <div class="list-item-row" style="padding:12px 16px;">Sap</div>
+          <div class="list-item-row" style="padding:12px 16px;">Python</div>
+          <div class="list-item-row" style="padding:12px 16px;">Ajax</div>
+          <div class="list-item-row" style="padding:12px 16px; display:flex; justify-content:space-between; align-items:center;">C++ <span class="toast-bubble" style="margin:0;">Java</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q8-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is ListView?</div><div class="viva-a">ListView is a ViewGroup that displays a scrollable list of items. Each item is a separate row. It uses an Adapter to bind data.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is an Adapter?</div><div class="viva-a">Adapter bridges the data source (array, database) to the ListView. ArrayAdapter is used for simple string arrays.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How do you handle item click in ListView?</div><div class="viva-a"><code>setOnItemClickListener()</code> with <code>AdapterView.OnItemClickListener</code>. It provides the clicked position and item id.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Which built-in layout is used for each list row?</div><div class="viva-a"><code>android.R.layout.simple_list_item_1</code> — a single TextView row provided by Android.</div></div>
+      <div class="viva-section-title">Advanced Questions</div>
+      <div class="viva-item"><div class="viva-q">Q5. Difference between ListView and RecyclerView?</div><div class="viva-a">ListView is older and simpler. RecyclerView is newer, more efficient (recycles views), supports multiple layout managers (grid, staggered), and is more flexible.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is setOnItemClickListener()?</div><div class="viva-a">It registers a callback that fires when the user taps an item in the list. Provides parent, view, position, and id parameters.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. Can we use a custom layout for ListView rows?</div><div class="viva-a">Yes, using a custom Adapter (extending BaseAdapter or ArrayAdapter) with a custom XML layout inflated for each row.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What is AdapterView?</div><div class="viva-a">AdapterView is a parent class for views bound to an Adapter. ListView, GridView, Spinner all extend AdapterView.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q9 ═══ -->
+<div class="q-card" id="q9">
+  <div class="q-header">
+    <div class="q-num">9</div>
+    <div class="q-title">Write a program to display three checkboxes and one "Order" button. On click, toast selected items with individual prices and total.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q9','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q9','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q9','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q9','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q9-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp"&gt;
+
+    &lt;CheckBox
+        android:id="@+id/cbPizza"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pizza"
+        android:layout_marginBottom="10dp"/&gt;
+
+    &lt;CheckBox
+        android:id="@+id/cbCoffee"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Coffee"
+        android:layout_marginBottom="10dp"/&gt;
+
+    &lt;CheckBox
+        android:id="@+id/cbBurger"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Burger"
+        android:layout_marginBottom="30dp"/&gt;
+
+    &lt;Button
+        android:id="@+id/btnOrder"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ORDER" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q9-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.foodapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    CheckBox cbPizza, cbCoffee, cbBurger;
+    Button btnOrder;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        cbPizza  = findViewById(R.id.cbPizza);
+        cbCoffee = findViewById(R.id.cbCoffee);
+        cbBurger = findViewById(R.id.cbBurger);
+        btnOrder = findViewById(R.id.btnOrder);
+
+        btnOrder.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int totalAmount = 0;
+                StringBuilder result = new StringBuilder("Selected Items:");
+
+                if (cbPizza.isChecked()) {
+                    result.append("\nPizza — ₹100");
+                    totalAmount += 100;
+                }
+                if (cbCoffee.isChecked()) {
+                    result.append("\nCoffee — ₹50");
+                    totalAmount += 50;
+                }
+                if (cbBurger.isChecked()) {
+                    result.append("\nBurger — ₹120");
+                    totalAmount += 120;
+                }
+
+                if (totalAmount == 0) {
+                    Toast.makeText(getApplicationContext(),
+                        "Please select at least one item!",
+                        Toast.LENGTH_SHORT).show();
+                } else {
+                    result.append("\n-----------");
+                    result.append("\nTotal: ₹" + totalAmount);
+                    Toast.makeText(getApplicationContext(),
+                        result.toString(), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q9-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Food Order</div>
+        <div class="phone-content" style="display:flex; flex-direction:column; align-items:center;">
+          <div class="checkbox-row"><div class="cb-box">✓</div> Pizza</div>
+          <div class="checkbox-row"><div class="cb-box">✓</div> Coffee</div>
+          <div class="checkbox-row"><div class="cb-box empty">✓</div> Burger</div>
+          <div style="background:#1a73e8; color:#fff; padding:10px 30px; border-radius:4px; font-weight:bold; margin-top:16px;">ORDER</div>
+          <div style="margin-top:14px; text-align:left; background:rgba(0,0,0,.85); color:#fff; padding:10px 16px; border-radius:8px; font-size:12px; line-height:1.8;">
+            Selected Items:<br>Pizza — ₹100<br>Coffee — ₹50<br>-----------<br>Total: ₹150
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q9-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is the purpose of this program?</div><div class="viva-a">To simulate a food ordering app where users select items (Pizza, Coffee, Burger), and clicking ORDER shows selected items with individual prices and total price via Toast.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. How do you calculate total price?</div><div class="viva-a">Maintain an integer variable <code>totalAmount</code>, add price of each checked item using if-else, and display at the end.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. What if no checkbox is selected?</div><div class="viva-a">Check if <code>totalAmount == 0</code> and show a message "Please select at least one item!".</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Why use StringBuilder instead of String for result?</div><div class="viva-a">String concatenation creates new objects each time (immutable). StringBuilder is mutable and more memory-efficient for building strings in loops.</div></div>
+      <div class="viva-item"><div class="viva-q">Q5. Can this be improved for a real app?</div><div class="viva-a">Yes — use RecyclerView for more items, store orders in SQLite, connect to a backend API, use AlertDialog instead of Toast for better UX.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is Toast.LENGTH_LONG vs Toast.LENGTH_SHORT?</div><div class="viva-a"><code>LENGTH_SHORT</code> displays for ~2 seconds. <code>LENGTH_LONG</code> displays for ~3.5 seconds. Use LENGTH_LONG when message has more content.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q10 ══ -->
+<div class="q-card" id="q10">
+  <div class="q-header">
+    <div class="q-num">10</div>
+    <div class="q-title">Write a program to display TimePicker in Spinner mode and show selected time.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q10','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q10','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q10','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q10','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q10-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp"&gt;
+
+    &lt;TextView
+        android:id="@+id/tvTimeDisplay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selected Time"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="20dp"
+        android:background="#CCCCCC"
+        android:padding="10dp"/&gt;
+
+    &lt;TimePicker
+        android:id="@+id/timePicker"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:timePickerMode="spinner" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q10-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.timepickerapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import android.widget.TimePicker;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    TimePicker timePicker;
+    TextView tvTimeDisplay;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvTimeDisplay = findViewById(R.id.tvTimeDisplay);
+        timePicker    = findViewById(R.id.timePicker);
+
+        // Set to 24-hour format
+        timePicker.setIs24HourView(true);
+
+        // Update TextView whenever time changes
+        timePicker.setOnTimeChangedListener(
+            new TimePicker.OnTimeChangedListener() {
+                @Override
+                public void onTimeChanged(TimePicker view,
+                                          int hourOfDay,
+                                          int minute) {
+                    String time = String.format("%02d:%02d",
+                        hourOfDay, minute);
+                    tvTimeDisplay.setText(time);
+                }
+            }
+        );
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q10-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">Time Picker</div>
+        <div class="phone-content" style="display:flex; flex-direction:column; align-items:center;">
+          <div class="time-display">23:33</div>
+          <div class="spinner-time">
+            <div class="spinner-col">
+              <div class="spinner-arrow">▲</div>
+              <div class="spinner-val">23</div>
+              <div class="spinner-arrow">▼</div>
+            </div>
+            <div style="font-size:28px; font-weight:bold; color:#333;">:</div>
+            <div class="spinner-col">
+              <div class="spinner-arrow">▲</div>
+              <div class="spinner-val">33</div>
+              <div class="spinner-arrow">▼</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q10-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is TimePicker?</div><div class="viva-a">TimePicker is a UI widget for selecting time (hours and minutes). It supports clock mode (analog) and spinner mode (scroll wheels).</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is Spinner mode vs Clock mode?</div><div class="viva-a">Spinner mode uses scroll wheels to select time (old style). Clock mode shows an analog clock face (modern/Material Design style).</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How do you set 24-hour format?</div><div class="viva-a"><pre class="inline-code">timePicker.setIs24HourView(true);</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Which listener is used with TimePicker?</div><div class="viva-a"><code>setOnTimeChangedListener()</code> fires whenever the user scrolls to a new hour or minute value.</div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q5. How do you get selected hour and minute?</div><div class="viva-a"><pre class="inline-code">int hour   = timePicker.getHour();   // API 23+
+int minute = timePicker.getMinute();</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is DatePicker?</div><div class="viva-a">DatePicker lets users select a date (day, month, year). It can be used together with TimePicker to create a full date-time selector.</div></div>
+      <div class="viva-item"><div class="viva-q">Q7. How to pre-set a time in TimePicker?</div><div class="viva-a"><pre class="inline-code">timePicker.setHour(10);
+timePicker.setMinute(30);</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q8. What is String.format() used for here?</div><div class="viva-a"><code>String.format("%02d:%02d", h, m)</code> formats the time with leading zeros (e.g., 9:5 → "09:05").</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q11 ══ -->
+<div class="q-card" id="q11">
+  <div class="q-header">
+    <div class="q-num">11</div>
+    <div class="q-title">Write a program with two screens — Screen 1 takes a number, Screen 2 displays factorial. Specify the Intent type used.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q11','xml')">📄 XML (Screen 1)</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q11','java')">☕ Java (Screen 1)</button>
+    <button class="tab-btn xml-tab" onclick="switchTab(this,'q11','xml2')">📄 XML (Screen 2)</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q11','java2')">☕ Java (Screen 2)</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q11','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q11','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q11-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml (Screen 1)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp"&gt;
+
+    &lt;EditText
+        android:id="@+id/etNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter a number"
+        android:inputType="number" /&gt;
+
+    &lt;Button
+        android:id="@+id/btnFactorial"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Factorial"
+        android:layout_marginTop="20dp"/&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q11-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java (Screen 1)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.factorialapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        EditText etNumber    = findViewById(R.id.etNumber);
+        Button  btnFactorial = findViewById(R.id.btnFactorial);
+
+        btnFactorial.setOnClickListener(v -> {
+            String input = etNumber.getText().toString();
+            if (!input.isEmpty()) {
+                // ✅ EXPLICIT INTENT — target Activity is known
+                Intent intent = new Intent(MainActivity.this,
+                                           ResultActivity.class);
+                intent.putExtra("num_key", Integer.parseInt(input));
+                startActivity(intent);
+            }
+        });
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q11-xml2">
+    <div class="code-header"><span class="code-lang lang-xml">activity_result.xml (Screen 2)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"&gt;
+
+    &lt;TextView
+        android:id="@+id/tvResult"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="24sp"
+        android:textStyle="bold" /&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q11-java2">
+    <div class="code-header"><span class="code-lang lang-java">ResultActivity.java (Screen 2)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.factorialapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class ResultActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_result);
+
+        TextView tvResult = findViewById(R.id.tvResult);
+
+        // Receive data from Intent
+        int number = getIntent().getIntExtra("num_key", 0);
+
+        long fact = 1;
+        for (int i = 1; i &lt;= number; i++) {
+            fact *= i;
+        }
+
+        tvResult.setText("Factorial of " + number + " is: " + fact);
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q11-output">
+    <div class="output-panel">
+      <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;">
+        <div>
+          <p style="text-align:center; color:var(--xml); font-size:12px; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">Screen 1</p>
+          <div class="output-screen">
+            <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="action-bar">Factorial App</div>
+            <div class="phone-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:220px; gap:16px;">
+              <div class="form-input" style="width:200px; text-align:center;">5</div>
+              <div style="background:#1a73e8; color:#fff; padding:10px 30px; border-radius:4px; font-weight:bold;">FACTORIAL</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p style="text-align:center; color:var(--xml); font-size:12px; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">Screen 2</p>
+          <div class="output-screen">
+            <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+            <div class="action-bar">Result</div>
+            <div class="phone-content" style="display:flex; align-items:center; justify-content:center; min-height:220px;">
+              <div style="font-size:18px; font-weight:bold; color:#333; text-align:center;">Factorial of 5 is: 120</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center; margin-top:16px; color:var(--accent3); font-family:'JetBrains Mono',monospace; font-size:13px;">✅ Intent type used: <strong>EXPLICIT INTENT</strong></p>
+    </div>
+  </div>
+  <div class="tab-panel" id="q11-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Key Concept</div>
+      <div class="viva-item">
+        <div class="viva-q">Which type of Intent is used and why?</div>
+        <div class="viva-a"><strong>Explicit Intent</strong> — because we know the exact target Activity (ResultActivity.class) within the same application.<pre class="inline-code">Intent intent = new Intent(MainActivity.this, ResultActivity.class);</pre></div>
+      </div>
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is Intent?</div><div class="viva-a">Intent is a messaging object used to request an action — navigating between activities, starting services, or broadcasting events.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. Difference between Explicit and Implicit Intent?</div><div class="viva-a">Explicit Intent specifies the exact component (class name). Implicit Intent declares an action and lets the system find a suitable app to handle it (e.g., opening a URL).</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. How to send data between activities?</div><div class="viva-a"><pre class="inline-code">// Send
+intent.putExtra("key", value);
+// Receive
+int val = getIntent().getIntExtra("key", 0);</pre></div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q4. What is the Activity Lifecycle?</div><div class="viva-a">onCreate → onStart → onResume → (running) → onPause → onStop → onDestroy. These states manage app behavior in foreground/background.</div></div>
+      <div class="viva-item"><div class="viva-q">Q5. Must all Activities be declared in Manifest?</div><div class="viva-a">Yes. Every Activity must be registered in AndroidManifest.xml with an <code>&lt;activity&gt;</code> tag, or the app will crash.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is factorial?</div><div class="viva-a">Factorial of n (n!) = n × (n-1) × ... × 1. E.g., 5! = 120. Factorial of 0 is 1 by convention.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q12 ══ -->
+<div class="q-card" id="q12">
+  <div class="q-header">
+    <div class="q-num">12</div>
+    <div class="q-title">Write a program to start Wi-Fi using a Service.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q12','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q12','java')">☕ Java</button>
+    <button class="tab-btn manifest-tab" onclick="switchTab(this,'q12','manifest')">📋 Manifest</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q12','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q12','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q12-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"&gt;
+
+    &lt;Button
+        android:id="@+id/btnWifi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Turn WiFi ON"
+        android:padding="16dp"/&gt;
+
+&lt;/LinearLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q12-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package com.example.exp20;
+
+import android.content.Context;
+import android.net.wifi.WifiManager;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    WifiManager wifiManager;
+    Button btnWifi;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnWifi = findViewById(R.id.btnWifi);
+
+        // Access Wi-Fi System Service
+        wifiManager = (WifiManager) getApplicationContext()
+                        .getSystemService(Context.WIFI_SERVICE);
+
+        updateButtonText();
+
+        btnWifi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (wifiManager.isWifiEnabled()) {
+                    wifiManager.setWifiEnabled(false);
+                    Toast.makeText(MainActivity.this,
+                        "WiFi Turned OFF", Toast.LENGTH_SHORT).show();
+                } else {
+                    wifiManager.setWifiEnabled(true);
+                    Toast.makeText(MainActivity.this,
+                        "WiFi Turned ON", Toast.LENGTH_SHORT).show();
+                }
+                updateButtonText();
+            }
+        });
+    }
+
+    private void updateButtonText() {
+        if (wifiManager.isWifiEnabled())
+            btnWifi.setText("Turn WiFi OFF");
+        else
+            btnWifi.setText("Turn WiFi ON");
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q12-manifest">
+    <div class="code-header"><span class="code-lang lang-manifest">AndroidManifest.xml (permissions)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/&gt;
+&lt;uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q12-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">WiFi Service</div>
+        <div class="phone-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:220px; gap:16px;">
+          <div style="background:#1a73e8; color:#fff; padding:14px 30px; border-radius:6px; font-weight:bold; font-size:15px;">Turn WiFi ON</div>
+          <span class="toast-bubble">WiFi Turned ON ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q12-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is a Service in Android?</div><div class="viva-a">A Service is an application component that runs in the background without a UI. Used for tasks like music playback, network calls, Wi-Fi management.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. Types of Services?</div><div class="viva-a">Started Service (runs until stopped), Bound Service (runs while a component is bound to it), Foreground Service (shows notification, e.g., music player).</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. What is WifiManager?</div><div class="viva-a">WifiManager is an Android system service class used to control Wi-Fi functionality — enable/disable, scan networks, connect.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. Which permissions are required for Wi-Fi?</div><div class="viva-a"><code>ACCESS_WIFI_STATE</code> (to read state) and <code>CHANGE_WIFI_STATE</code> (to enable/disable). Both declared in AndroidManifest.xml.</div></div>
+      <div class="viva-section-title">Practical & Advanced</div>
+      <div class="viva-item"><div class="viva-q">Q5. Difference between Activity and Service?</div><div class="viva-a">Activity has a UI and interacts with the user. Service runs in the background with no UI. Service continues running even if the user leaves the app.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. How to start a Service?</div><div class="viva-a"><pre class="inline-code">Intent i = new Intent(this, MyService.class);
+startService(i);</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is Context.WIFI_SERVICE?</div><div class="viva-a">A system service constant used with <code>getSystemService()</code> to get a WifiManager instance from the Android system.</div></div>
+      <div class="viva-item"><div class="viva-q">Q8. Is direct Wi-Fi control allowed in newer Android?</div><div class="viva-a">From Android 10+, apps cannot directly enable/disable Wi-Fi using <code>setWifiEnabled()</code>. Users must go to Settings manually. The method is deprecated.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ Q13 ══ -->
+<div class="q-card" id="q13">
+  <div class="q-header">
+    <div class="q-num">13</div>
+    <div class="q-title">Write a program to insert data into an SQLite database using AsyncTask.</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn xml-tab active" onclick="switchTab(this,'q13','xml')">📄 XML</button>
+    <button class="tab-btn java-tab" onclick="switchTab(this,'q13','java')">☕ Java</button>
+    <button class="tab-btn output-tab" onclick="switchTab(this,'q13','output')">📱 Output</button>
+    <button class="tab-btn viva-tab" onclick="switchTab(this,'q13','viva')">🎓 Viva</button>
+  </div>
+  <div class="tab-panel active" id="q13-xml">
+    <div class="code-header"><span class="code-lang lang-xml">activity_main.xml</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"&gt;
+
+    &lt;TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:text="Insert Customer Details"
+        android:textSize="20sp"
+        android:textColor="#000000"/&gt;
+
+    &lt;EditText android:id="@+id/editid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="ID"
+        android:layout_below="@+id/textView"/&gt;
+
+    &lt;EditText android:id="@+id/editname"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Name"
+        android:layout_below="@+id/editid"/&gt;
+
+    &lt;EditText android:id="@+id/editmobile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Mobile No."
+        android:layout_below="@+id/editname"/&gt;
+
+    &lt;EditText android:id="@+id/editaddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Address"
+        android:layout_below="@+id/editmobile"/&gt;
+
+    &lt;EditText android:id="@+id/editpincode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Pin Code"
+        android:layout_below="@+id/editaddress"/&gt;
+
+    &lt;Button android:id="@+id/button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Insert Data"
+        android:layout_below="@+id/editpincode" /&gt;
+
+&lt;/RelativeLayout&gt;</pre>
+  </div>
+  <div class="tab-panel" id="q13-java">
+    <div class="code-header"><span class="code-lang lang-java">MainActivity.java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+    <pre>package in.msbte.database;
+
+import androidx.appcompat.app.AppCompatActivity;
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+public class MainActivity extends AppCompatActivity {
+
+    SQLiteDatabase sqLiteDatabaseObj;
+    EditText editTextID, editTextName, editMobileNo,
+             editAddress, editPincode;
+    Button EnterData;
+    String cid, cname, cmobile, caddress, cpincode;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        EnterData    = findViewById(R.id.button);
+        editTextID   = findViewById(R.id.editid);
+        editTextName = findViewById(R.id.editname);
+        editMobileNo = findViewById(R.id.editmobile);
+        editAddress  = findViewById(R.id.editaddress);
+        editPincode  = findViewById(R.id.editpincode);
+
+        EnterData.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                cid      = editTextID.getText().toString();
+                cname    = editTextName.getText().toString();
+                cmobile  = editMobileNo.getText().toString();
+                caddress = editAddress.getText().toString();
+                cpincode = editPincode.getText().toString();
+
+                new InsertDataTask().execute();
+            }
+        });
+    }
+
+    // AsyncTask for background DB insertion
+    private class InsertDataTask extends AsyncTask&lt;Void, Void, Boolean&gt; {
+
+        @Override
+        protected Boolean doInBackground(Void... voids) {
+            try {
+                sqLiteDatabaseObj = openOrCreateDatabase(
+                    "CustomerDB", Context.MODE_PRIVATE, null);
+
+                sqLiteDatabaseObj.execSQL(
+                    "CREATE TABLE IF NOT EXISTS CustomerTable(" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "cid VARCHAR, name VARCHAR, mobile VARCHAR, " +
+                    "address VARCHAR, pincode VARCHAR);"
+                );
+
+                String query =
+                    "INSERT INTO CustomerTable " +
+                    "(cid, name, mobile, address, pincode) VALUES('" +
+                    cid + "','" + cname + "','" + cmobile + "','" +
+                    caddress + "','" + cpincode + "');";
+
+                sqLiteDatabaseObj.execSQL(query);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @Override
+        protected void onPostExecute(Boolean success) {
+            if (success) {
+                Toast.makeText(getApplicationContext(),
+                    "Data Inserted Successfully!",
+                    Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(getApplicationContext(),
+                    "Error inserting data",
+                    Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+}</pre>
+  </div>
+  <div class="tab-panel" id="q13-output">
+    <div class="output-panel">
+      <div class="output-screen">
+        <div class="phone-bar"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="action-bar">SQLite Insert</div>
+        <div class="phone-content">
+          <div style="text-align:center; font-weight:bold; margin-bottom:12px; color:#333;">Insert Customer Details</div>
+          <div class="form-row"><div class="form-input">C001</div></div>
+          <div class="form-row"><div class="form-input">Ravi Sharma</div></div>
+          <div class="form-row"><div class="form-input">9876543210</div></div>
+          <div class="form-row"><div class="form-input">Mumbai, MH</div></div>
+          <div class="form-row"><div class="form-input">400001</div></div>
+          <div class="form-btn">INSERT DATA</div>
+          <div style="text-align:center; margin-top:12px;"><span class="toast-bubble">Data Inserted Successfully! ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="q13-viva">
+    <div class="viva-panel">
+      <div class="viva-section-title">Basic Questions</div>
+      <div class="viva-item"><div class="viva-q">Q1. What is SQLite?</div><div class="viva-a">SQLite is a lightweight, serverless, embedded relational database. It is built into Android and stores data locally on the device as a .db file.</div></div>
+      <div class="viva-item"><div class="viva-q">Q2. What is AsyncTask?</div><div class="viva-a">AsyncTask is a class that enables background operations and publishing results on the UI thread without managing threads manually. It is deprecated in API 30.</div></div>
+      <div class="viva-item"><div class="viva-q">Q3. Why use AsyncTask for database operations?</div><div class="viva-a">Database operations are slow (I/O). Running them on the main (UI) thread causes ANR (Application Not Responding) errors. AsyncTask moves them to a background thread.</div></div>
+      <div class="viva-item"><div class="viva-q">Q4. What are the three main methods of AsyncTask?</div><div class="viva-a"><code>onPreExecute()</code> — runs before task (UI thread). <code>doInBackground()</code> — background work (NOT UI thread). <code>onPostExecute()</code> — runs after task completes (UI thread).</div></div>
+      <div class="viva-section-title">SQLite Questions</div>
+      <div class="viva-item"><div class="viva-q">Q5. What is SQLiteOpenHelper?</div><div class="viva-a">A helper class for managing database creation and version management. Override <code>onCreate()</code> for table creation and <code>onUpgrade()</code> for schema changes.</div></div>
+      <div class="viva-item"><div class="viva-q">Q6. What is ContentValues?</div><div class="viva-a">ContentValues stores data in key-value pairs for safe database insert/update without raw SQL strings.<pre class="inline-code">ContentValues cv = new ContentValues();
+cv.put("name", "John");
+db.insert("Table", null, cv);</pre></div></div>
+      <div class="viva-item"><div class="viva-q">Q7. What is ANR?</div><div class="viva-a">Application Not Responding — occurs when the main thread is blocked for more than 5 seconds. Prevented by using background threads (AsyncTask, Executor, Coroutines).</div></div>
+      <div class="viva-section-title">Advanced Questions</div>
+      <div class="viva-item"><div class="viva-q">Q8. Alternatives to AsyncTask (since deprecated)?</div><div class="viva-a">Java: <code>Executor</code> + <code>Handler</code>. Kotlin: <code>Coroutines</code>. Architecture: <code>LiveData</code> + <code>ViewModel</code> + <code>Room</code> database.</div></div>
+      <div class="viva-item"><div class="viva-q">Q9. What is the difference between SQLite and Firebase?</div><div class="viva-a">SQLite is a local offline database. Firebase is a cloud (online) real-time database by Google that syncs across devices.</div></div>
+      <div class="viva-item"><div class="viva-q">Q10. What is Room database?</div><div class="viva-a">Room is an abstraction layer over SQLite, part of Android Jetpack. It provides compile-time SQL verification, no boilerplate code, and LiveData integration.</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>
+  Made for <span>MAD External Exam 2025</span> · Course Code 316006 · Semester 6 K Scheme · All the best! 🍀
+</footer>
+
+<script>
+function switchTab(btn, qId, tabName) {
+  // Hide all panels for this question
+  const card = document.getElementById(qId);
+  card.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  // Show selected
+  const panel = document.getElementById(qId + '-' + tabName);
+  if (panel) panel.classList.add('active');
+  btn.classList.add('active');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-header').nextElementSibling;
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Nav highlight on scroll
+const navPills = document.querySelectorAll('.nav-pill');
+const cards    = document.querySelectorAll('.q-card');
+window.addEventListener('scroll', () => {
+  let current = '';
+  cards.forEach(c => {
+    if (window.scrollY >= c.offsetTop - 120) current = c.id;
+  });
+  navPills.forEach(p => {
+    p.classList.toggle('active', p.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>
